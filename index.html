@@ -762,7 +762,13 @@ input::-webkit-search-cancel-button{display:none}
 .hinweis{background:#33291a;color:var(--warn)!important;border-radius:10px;padding:10px 13px;font-size:.94rem}
 #schritte{list-style:none;margin:0 -18px 12px}
 #schritte li{display:flex;align-items:center;border-top:1px solid var(--stroke);padding-right:8px}
-#schritte .zeile{border:0;padding-left:18px}
+#schritte .zeile{border:0;padding-left:18px;width:auto;flex:1 1 0}
+#schritte li[data-teil]{flex-wrap:wrap}
+#schritte li[data-teil]::before{content:attr(data-teil);flex:0 0 100%;padding:12px 18px 2px;font-weight:650;color:var(--teil)}
+.hin{--teil:#b58aff}.zurueck{--teil:#3ddc84}
+#schritte li.hin:not(.jetzt),#schritte li.zurueck:not(.jetzt){box-shadow:inset 4px 0 0 var(--teil)}
+.legende{display:flex;gap:18px;margin:-4px 0 12px;font-size:.9rem}
+.legende span{display:flex;align-items:center;gap:7px}.legende span::before{content:"";width:20px;height:5px;border-radius:3px;background:var(--teil)}
 #schritte .rund{color:var(--muted);font-size:.8rem}
 #meldung{position:fixed;z-index:1300;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px);background:var(--bg);border:1px solid var(--stroke);border-radius:12px;padding:12px 16px;box-shadow:0 6px 22px #0a111c66}
 #meldung:empty{display:none}
@@ -781,6 +787,7 @@ input::-webkit-search-cancel-button{display:none}
 .huette svg{width:24px;height:24px;padding:4px;background:#8a4b12;color:#fff;border-radius:7px;box-shadow:0 0 0 1.5px #fff}
 .huette span{display:none}.nah .huette span{display:block}
 .marke{display:grid;place-items:center;width:28px;height:28px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--route);border:2.5px solid #fff;box-shadow:0 2px 6px #0007}
+.marke.rueck{background:#007a3b}
 .fern .wegnr,.fern .richtung{display:none}
 .richtung{position:absolute;width:11px;height:11px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .marke b{transform:rotate(45deg);color:#fff;font-size:12px}
@@ -917,12 +924,19 @@ const malFlaeche = L.canvas({ pane: 'flaechen', padding: 0.4 }), malLinie = L.ca
 const gebiet = L.latLngBounds(Array.from({ length: anzahl }, (_, i) => ll(i)))
 const planBild = L.imageOverlay(PISTENPLAN, [pLL(PX0, PY1), pLL(PX1, PY0)], { pane: 'tilePane', attribution: 'Plan © Bergbahn AG Kitzbühel, bearbeitet · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' })
 // Über dem Bild geht der Himmel weiter, darunter der Schnee. So hat die Gesamtansicht am Handy keine harten Kanten im Nichts.
-const flaeche = (id, y0, y1, zIndex, lage, stufen) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('viewBox', '0 0 100 100'); e.setAttribute('preserveAspectRatio', 'none'); e.innerHTML = `<defs><linearGradient id="${id}" ${lage}>${stufen.map(([o, f, a = 1]) => `<stop offset="${o}" stop-color="${f}" stop-opacity="${a}"/>`).join('')}</linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>`; return L.svgOverlay(e, [pLL(PX0, y1), pLL(PX1, y0)], { pane: 'tilePane', zIndex }) }
-const SCHNEE = '#eef1f3', planRand = L.layerGroup([
+const flaeche = (id, y0, y1, zIndex, lage, stufen, x0 = PX0, x1 = PX1) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('viewBox', '0 0 100 100'); e.setAttribute('preserveAspectRatio', 'none'); e.innerHTML = `<defs><linearGradient id="${id}" ${lage}>${stufen.map(([o, f, a = 1]) => `<stop offset="${o}" stop-color="${f}" stop-opacity="${a}"/>`).join('')}</linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>`; return L.svgOverlay(e, [pLL(x0, y1), pLL(x1, y0)], { pane: 'tilePane', zIndex }) }
+const SCHNEE = '#eef1f3', SEITE = 4000, SENKRECHT = 'x2="0" y2="1"'
+// Seitlich geht es in den Farben der Bildkante weiter, falls eine Route am Rand liegt
+const stufen = (f) => [0, 0.04, 0.08, 0.13, 0.16, 0.3, 0.5, 0.7, 1].map((o, i) => [o, f[i]])
+const planRand = L.layerGroup([
   flaeche('himmel', PY0 - 6000, PY0 + 0.3, 0, '', ['#71aac4', '#83b5cc', '#8fbbd2', '#99bfd2', '#8cbbd1', '#81b5ca'].map((f, i) => [(i + 0.5) / 6, f])),
   flaeche('auslauf', PY1 - 85, PY1 + 1, 2, 'x2="0" y2="1"', [[0, SCHNEE, 0], [0.55, SCHNEE, 0.45], [1, SCHNEE, 1]]),
-  flaeche('schnee', PY1, PY1 + 6000, 2, '', [[0, SCHNEE]])])
-const planDeckung = (o) => { planBild.setOpacity(o); planRand.getLayers()[0].setOpacity(o) }
+  flaeche('schnee', PY1, PY1 + 6000, 2, '', [[0, SCHNEE]], PX0 - SEITE, PX1 + SEITE),
+  flaeche('links', PY0, PY1 + 1, 0, SENKRECHT, stufen(['#6ba5bf', '#81b0c3', '#a0bec7', '#b0c9cc', '#dee6e6', '#d8e1e2', '#dfe4e5', '#e4e9ea', SCHNEE]), PX0 - SEITE, PX0 + 0.3),
+  flaeche('rechts', PY0, PY1 + 1, 0, SENKRECHT, stufen(['#7cb2c7', '#8cbbca', '#9dc2cb', '#b8ced2', '#dee6e7', '#e1e6e7', '#dce1e3', '#dfe4e6', SCHNEE]), PX1 - 0.3, PX1 + SEITE),
+  flaeche('himmel2', PY0 - 6000, PY0 + 0.3, 0, '', [[0, '#6ba5bf']], PX0 - SEITE, PX0 + 0.3),
+  flaeche('himmel3', PY0 - 6000, PY0 + 0.3, 0, '', [[0, '#7cb2c7']], PX1 - 0.3, PX1 + SEITE)])
+const planDeckung = (o) => { planBild.setOpacity(o); planRand.getLayers().forEach((l) => { if (l.options.zIndex === 0) l.setOpacity(o) }) }
 let grund = null
 
 const ebenen = {}, nummern = {}
@@ -1222,6 +1236,12 @@ function berechne(punkte, o) {
     }
     teile.at(-1).marke = w
   }
+  // Rundfahrt: Ab dem Zwischenstopp, der am weitesten vom Start weg ist, beginnt der Rückweg.
+  const von = teile[0].von, stopps = teile.filter((t) => t.marke).slice(0, -1)
+  if (stopps.length && abstand(von, teile.at(-1).bis) < 1000) {
+    const weit = stopps.reduce((a, t) => (abstand(von, t.bis) > abstand(von, a.bis) ? t : a)), i = teile.indexOf(weit)
+    teile.forEach((t, j) => { t.rueck = j > i })
+  }
   return { teile }
 }
 // Verlauf einer Kante in der aktuellen Ansicht
@@ -1233,6 +1253,7 @@ function zug([, , art, idx], von, nach) {
 function schritte(teile) {
   const s = []; let zeit = 0, warten = 0
   for (const t of teile) {
+    const rueck = !!t.rueck
     zeit += t.anfang
     for (const [von, k] of t.weg) {
       const [nach, sek, art, idx] = k, m = abstand(von, nach), vorig = s.at(-1)
@@ -1240,8 +1261,8 @@ function schritte(teile) {
       zeit += art === 3 ? sek - 780 : sek
       let w = 0
       if (art === 2 && !(vorig?.l && vorig.l.ref && vorig.l.ref === lifte[idx].ref)) { w = wartezeit(lifte[idx]); warten += w; zeit += EINSTIEG + w }
-      if (vorig && vorig.id === id && art < 2) { vorig.m += m; vorig.bis = nach; vorig.pts.push(zug(k, von, nach).at(-1)) }
-      else s.push({ id, art, m, von, bis: nach, k: art === 0 ? ketten[idx] : null, l: art >= 2 ? lifte[idx] : null, warte: w, pts: zug(k, von, nach) })
+      if (vorig && vorig.id === id && vorig.rueck === rueck && art < 2) { vorig.m += m; vorig.bis = nach; vorig.pts.push(zug(k, von, nach).at(-1)) }
+      else s.push({ id, art, rueck, m, von, bis: nach, k: art === 0 ? ketten[idx] : null, l: art >= 2 ? lifte[idx] : null, warte: w, pts: zug(k, von, nach) })
     }
     zeit += t.rest
   }
@@ -1249,12 +1270,12 @@ function schritte(teile) {
   const r = []
   for (const q of s) {
     const v = r.at(-1), klein = q.art === 1 ? q.m < 80 : q.art === 0 && q.m < 70
-    if (v && ((klein && v.art < 2) || (v.id === q.id && q.art < 2))) { v.m += q.m; v.bis = q.bis; v.pts.push(...q.pts) }
+    if (v && ((klein && v.art < 2) || (v.id === q.id && v.rueck === q.rueck && q.art < 2))) { v.m += q.m; v.bis = q.bis; v.pts.push(...q.pts) }
     else if (klein && q.art === 1) r.push({ ...q, weg: true })
     else r.push(q)
   }
   const aus = []
-  for (const q of r) { const v = aus.at(-1); if (v && v.id === q.id && q.art < 2) { v.m += q.m; v.bis = q.bis; v.pts.push(...q.pts) }
+  for (const q of r) { const v = aus.at(-1); if (v && v.id === q.id && v.rueck === q.rueck && q.art < 2) { v.m += q.m; v.bis = q.bis; v.pts.push(...q.pts) }
     else if (v && v.art === q.art && q.art >= 2 && q.l.ref && v.l.ref === q.l.ref) { v.bis = q.bis; v.pts.push(...q.pts); v.l = { ...v.l, dauer: v.l.dauer + q.l.dauer } }
     else if (v && v.art === 0 && v.m < 70 && q.art === 0) aus[aus.length - 1] = { ...q, m: q.m + v.m, von: v.von, pts: [...v.pts, ...q.pts] }
     else aus.push(q) }
@@ -1264,7 +1285,7 @@ function schritte(teile) {
     const x = o.art === 'me' ? pos.x : o.x, y = o.art === 'me' ? pos.y : o.y; if (x === undefined) return
     const m = Math.hypot((X(n) - x) * KX, (Y(n) - y) * KY); if (m < 40) return
     const p = ortLL({ ...o, x, y }) || knotenLL(n), pts = [knotenLL(n), p]
-    return { id: 'geh', art: 1, m, von: n, bis: n, pts: hin ? pts.reverse() : pts, zu: hin ? 'Zum Start der Route' : 'Zum Ziel' }
+    return { id: 'geh', art: 1, rueck: !hin && !!teile.at(-1).rueck, m, von: n, bis: n, pts: hin ? pts.reverse() : pts, zu: hin ? 'Zum Start der Route' : 'Zum Ziel' }
   }
   const a = frei(plan.start, teile[0].von, true), e = frei(plan.ziel, teile.at(-1).bis, false)
   if (a) aus.unshift(a); if (e) aus.push(e)
@@ -1300,18 +1321,21 @@ function kuerze(p, ziel, e) {
   return [...p.slice(0, best + 1), ziel]
 }
 const STIL = { rand: '#2f0a78', piste: '#8b3dff', lift: '#14181f', punkt: '#ffd400' }
+// Rückweg in Grün, auch die Punkte auf den Liften
+const RUECK = { rand: '#00401f', piste: '#00b356', punkt: '#5dffa6' }
+const farbe = (z, k) => (z.rueck ? RUECK : STIL)[k]
 // Weit herausgezoomt wird die Route schmaler, damit der Plan lesbar bleibt.
 function routenStaerke() {
   const z = map.getZoom() - (bild ? 0 : 3), f = z < 9 ? 0.6 : z < 10 ? 0.75 : 1
-  routeE.eachLayer((l) => { const { dick, punkte } = l.options; if (dick) l.setStyle({ weight: dick * f, dashArray: punkte ? '0.1 ' + punkte * f : null }) })
+  routeE.eachLayer((l) => { const { dick, punkte } = l.options; if (dick) l.setStyle({ weight: dick * f, dashArray: punkte ? (l.options.strich || 0.1) * f + ' ' + punkte * f : null }) })
 }
 function bauZuege(liste) {
   const zuege = []
   for (const q of liste) { // Pisten und Übergänge zwischen zwei Liften bilden eine durchgehende Linie
     const v = zuege.at(-1)
-    if (q.art >= 2) zuege.push({ lift: true, pts: [...q.pts] })
-    else if (v && !v.lift) v.pts.push(...q.pts)
-    else zuege.push({ pts: [...(v ? [v.pts.at(-1)] : []), ...q.pts] })
+    if (q.art >= 2) zuege.push({ lift: true, rueck: q.rueck, pts: [...q.pts] })
+    else if (v && !v.lift && v.rueck === q.rueck) v.pts.push(...q.pts)
+    else zuege.push({ rueck: q.rueck, pts: [...(v ? [v.pts.at(-1)] : []), ...q.pts] })
   }
   const e = bild ? 1 / 1148 : 4e-5
   zuege.forEach((z, i) => {
@@ -1323,6 +1347,21 @@ function bauZuege(liste) {
   for (let i = 1; i < zuege.length; i++) if (zuege[i].lift && zuege[i - 1].lift) zuege[i].pts.unshift(zuege[i - 1].pts.at(-1))
   return zuege
 }
+// Wo Hin- und Rückweg auf derselben Strecke liegen, werden beide Farben im Wechsel gezeigt.
+function gemeinsam(zuege, e) {
+  const w = Math.cos(zuege[0].pts[0][0] * Math.PI / 180), P = (p) => [p[1] * w / e, p[0] / e], aus = []
+  for (const z of zuege) if (z.rueck) {
+    const segs = zuege.filter((h) => !h.rueck && !h.lift === !z.lift).flatMap((h) => h.pts.slice(1).map((q, i) => [P(h.pts[i]), P(q)]))
+    const nah = (p) => { const [x, y] = P(p); return segs.some(([[ax, ay], [bx, by]]) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + t * dx - x, ay + t * dy - y) < 3.5 }) }
+    let lauf = []; const ende = () => { if (lauf.length > 4) aus.push({ lift: z.lift, pts: lauf }); lauf = [] }
+    for (let i = 1; i < z.pts.length; i++) {
+      const a = z.pts[i - 1], b = z.pts[i], n = Math.max(1, Math.ceil(Math.hypot((b[1] - a[1]) * w, b[0] - a[0]) / (5 * e)))
+      for (let k = 0; k < n; k++) { const p = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]; if (nah(p)) lauf.push(p); else ende() }
+    }
+    if (nah(z.pts.at(-1))) lauf.push(z.pts.at(-1)); ende()
+  }
+  return aus
+}
 // Stelle für das Nummernschild eines Abschnitts
 function schildOrt(q) {
   const g = q.pts
@@ -1330,10 +1369,13 @@ function schildOrt(q) {
 }
 function maleRoute(liste) {
   const zuege = bauZuege(liste), e = bild ? 1 / 1148 : 4e-5
-  const linie = (z, color, dick, punkte) => L.polyline(z.pts, { renderer: malRoute, color, dick, punkte, opacity: 1, interactive: false }).addTo(routeE)
+  const linie = (z, color, dick, punkte, strich) => L.polyline(z.pts, { renderer: malRoute, color, dick, punkte, strich, lineCap: strich ? 'butt' : 'round', opacity: 1, interactive: false }).addTo(routeE)
   for (const z of zuege) linie(z, '#fff', z.lift ? 12 : 13)
-  for (const z of zuege) if (!z.lift) { linie(z, STIL.rand, 9.5); linie(z, STIL.piste, 6.5) }
-  for (const z of zuege) if (z.lift) { linie(z, STIL.lift, 9); linie(z, STIL.punkt, 4.5, 10) }
+  const beide = gemeinsam(zuege, e)
+  for (const z of zuege) if (!z.lift) { linie(z, farbe(z, 'rand'), 9.5); linie(z, farbe(z, 'piste'), 6.5) }
+  for (const z of beide) if (!z.lift) linie(z, STIL.piste, 6.5, 14, 14)
+  for (const z of zuege) if (z.lift) { linie(z, STIL.lift, 9); linie(z, farbe(z, 'punkt'), 4.5, 10) }
+  for (const z of beide) if (z.lift) { linie(z, STIL.lift, 9); linie(z, RUECK.punkt, 4.5, 10); linie(z, STIL.punkt, 4.5, 20) }
   routenStaerke()
   // Nummern der Pisten und Lifte auf der Route
   for (const q of liste) {
@@ -1370,7 +1412,7 @@ function setz(f, o) { if (f === 'start') plan.start = o; else if (f === 'ziel') 
 function feldHtml(f, name, o) { return `<div class="punkt"><label>${name}</label><button class="feld ${o ? '' : 'leer'}" data-f="${f}">${o ? abzeichen(o) + '<span>' + esc(o === BASIS ? 'Talstation Panoramabahn' : o.name || 'Piste ' + o.ref) + '</span>' : f === 'start' ? 'Wo startest du?' : 'Wohin?'}</button>${typeof f === 'number' ? `<button class="rund" data-weg="${f}" aria-label="Zwischenstopp entfernen">✕</button>` : ''}</div>` }
 function planer(zeigen) {
   hervor.clearLayers(); routeE.clearLayers(); planDeckung(1)
-  let aus = '', grenzen = null
+  let aus = '', grenzen = null, legende = ''
   if (plan.start && plan.ziel) {
     if ([plan.start, ...plan.stopps, plan.ziel].some((o) => o.art === 'me') && !pos) {
       if (standortAn()) { aus = '<p>Dein Standort wird gesucht …</p>'; if (!wartend.length) wartend.push(() => offen === 'plan' && planer(true)) } else aus = '<p class="hinweis">Dein Standort ist nicht verfügbar. Wähle oben einen anderen Start.</p>'
@@ -1383,17 +1425,19 @@ function planer(zeigen) {
         const { liste, zeit, warten } = schritte(r.teile), sicht = liste.filter((q) => !q.weg)
         const pisteM = sicht.reduce((a, q) => a + (q.art === 0 ? q.m : 0), 0), ab = sicht.reduce((a, q) => a + (q.art === 0 ? Math.max(0, Z(q.von) - Z(q.bis)) : 0), 0), nl = sicht.filter((q) => q.art >= 2).length
         maleRoute(liste)
-        const nadel = (p, t) => L.marker(p, { pane: 'marken', interactive: false, icon: L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [14, 32], html: `<div class="marke"><b>${t}</b></div>` }) }).addTo(routeE)
+        const nadel = (p, t, rueck) => L.marker(p, { pane: 'marken', interactive: false, icon: L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [14, 32], html: `<div class="marke${rueck ? ' rueck' : ''}"><b>${t}</b></div>` }) }).addTo(routeE)
         const ort = (o, n) => (o.x && ortLL(o)) || knotenLL(n)
         if (plan.start.art !== 'me') nadel(ort(plan.start, r.teile[0].von), 'A')
-        const mt = r.teile.filter((t) => t.marke); mt.forEach((t, i) => nadel(ort(t.marke, t.marke.art === 'l' ? t.marke.a : t.bis), i === mt.length - 1 ? 'Z' : i + 1))
+        const mt = r.teile.filter((t) => t.marke); mt.forEach((t, i) => nadel(ort(t.marke, t.marke.art === 'l' ? t.marke.a : t.bis), i === mt.length - 1 ? 'Z' : i + 1, t.rueck))
         grenzen = L.latLngBounds([...liste.flatMap((q) => q.pts), knotenLL(r.teile[0].von), knotenLL(r.teile.at(-1).bis)])
         const text = (q) => q.art === 0 ? [`<span class="nr ${q.k.d}">${esc(q.k.ref || '–')}</span>`, esc(q.k.name || (q.k.ref ? 'Piste ' + q.k.ref : 'Verbindung ohne Namen')), `${strecke(q.m)}, ${zahl(Math.max(0, Z(q.von) - Z(q.bis)))} m bergab`]
           : q.art === 1 ? ['<span class="nr c">→</span>', q.zu || 'Übergang', `${strecke(q.m)}, evtl. zu Fuß oder schieben`]
             : [`<span class="nr l">${esc(q.l.ref || 'Lift')}</span>`, esc(q.l.name), q.art === 3 ? 'Mit der Bahn ins Tal' : `${LIFT[q.l.t]}, ${dauer(q.l.dauer)}${q.warte ? ' + ca. ' + dauer(q.warte) + ' anstehen' : ''}`]
+        const rund = sicht.some((q) => q.rueck), teil = (q, i) => (rund ? ` class="${q.rueck ? 'zurueck' : 'hin'}"${!i || sicht[i - 1].rueck !== q.rueck ? ` data-teil="${q.rueck ? 'Rückweg' : 'Hinweg'}"` : ''}` : '')
+        if (rund) legende = '<p class="legende"><span class="hin">Hinweg</span><span class="zurueck">Rückweg</span></p>'
         aus = `<div class="knoepfe"><button class="haupt" data-t="teilen">Link teilen</button><button class="haupt" data-t="bilder">Als Bild teilen</button></div><div id="linkfeld" hidden><p>Link gedrückt halten und kopieren:</p><input readonly aria-label="Link zur Route"></div>
 <div class="werte"><div>ca. ${dauer(zeit)}<span>${warten ? 'davon ' + dauer(warten) + ' Anstehen' : 'ohne Anstehen'}, ohne Pausen</span></div><div>${strecke(pisteM)}<span>Piste, ${zahl(ab)} m bergab</span></div><div>${nl}<span>${nl === 1 ? 'Lift' : 'Lifte'}</span></div></div>
-${sicht.length ? '' : '<p>Du bist schon da.</p>'}<p id="hier"></p><ol id="schritte">${sicht.map((q, i) => { const [a, b, c] = text(q); const id = q.art === 0 ? q.k.g && 'p:' + q.k.g : q.l && q.l.id; return `<li><button class="zeile" data-s="${i}">${a}<span>${b}<small>${c}</small></span></button>${id ? `<button class="rund" data-sperr="${esc(id)}" aria-label="${b} ist gesperrt, Route neu berechnen" title="Gesperrt? Umfahren">Zu?</button>` : ''}</li>` }).join('')}</ol>
+${sicht.length ? '' : '<p>Du bist schon da.</p>'}<p id="hier"></p><ol id="schritte">${sicht.map((q, i) => { const [a, b, c] = text(q); const id = q.art === 0 ? q.k.g && 'p:' + q.k.g : q.l && q.l.id; return `<li${teil(q, i)}><button class="zeile" data-s="${i}">${a}<span>${b}<small>${c}</small></span></button>${id ? `<button class="rund" data-sperr="${esc(id)}" aria-label="${b} ist gesperrt, Route neu berechnen" title="Gesperrt? Umfahren">Zu?</button>` : ''}</li>` }).join('')}</ol>
 <div class="knoepfe"><button data-t="neu">Neu beginnen</button></div>
 <p class="hinweis">Die Karte kennt aktuelle Sperren nicht. Es gelten immer die Schilder und der <a href="https://map.kitzski.at/de/winter/" target="_blank" rel="noopener">offizielle Status</a>. Ist etwas zu, tippe in der Liste auf „Zu?“.</p>`
         planer.sicht = sicht; planer.teile = r.teile; planDeckung(0.62)
@@ -1401,7 +1445,7 @@ ${sicht.length ? '' : '<p>Du bist schon da.</p>'}<p id="hier"></p><ol id="schrit
     } catch (e) { if (!(e instanceof Fehler)) throw e; aus = `<p class="hinweis">${esc(e.message)}</p>` }
   }
   const sp = [...gesperrt].map((i) => orte.get(i))
-  blatt('plan', 'Route planen', feldHtml('start', 'Start', plan.start) + plan.stopps.map((o, i) => feldHtml(i, 'Über', o)).join('') + (plan.stopps.length < 8 ? '<button class="dazu" data-t="mehr">+ Zwischenstopp</button>' : '') + feldHtml('ziel', 'Ziel', plan.ziel) +
+  blatt('plan', 'Route planen', legende + feldHtml('start', 'Start', plan.start) + plan.stopps.map((o, i) => feldHtml(i, 'Über', o)).join('') + (plan.stopps.length < 8 ? '<button class="dazu" data-t="mehr">+ Zwischenstopp</button>' : '') + feldHtml('ziel', 'Ziel', plan.ziel) +
     `<div class="schalter">${(plan.ziel ? plan.ziel !== BASIS : plan.stopps.length) && plan.stopps.length < 8 ? '<button data-t="zurueck">+ Zurück zur Talstation</button>' : ''}${[['s', 'Ohne schwarze'], ['r', 'Ohne rote'], ['x', 'Ohne Skirouten'], ['t', 'Ohne Schlepplifte']].map(([k, t]) => `<button data-m="${k}" aria-pressed="${!!plan.meide[k]}">${t}</button>`).join('')}</div>` +
     `<div class="andrang" role="group" aria-label="Andrang an den Liften">${ANDRANG.map((t, i) => `<button data-a="${i}" aria-pressed="${andrang === i}">${t}</button>`).join('')}</div>` +
     (sp.length ? `<p>Als gesperrt gemerkt (antippen zum Aufheben)</p><div class="schalter">${sp.map((o) => `<button data-sperr="${esc(o.id)}">${esc(titel(o))} ✕</button>`).join('')}</div>` : '') + aus)
@@ -1506,11 +1550,14 @@ async function kartenBild(r) {
   const k = plan1.naturalWidth / (PX1 - PX0); g.imageSmoothingQuality = 'high'
   g.globalAlpha = 0.72; g.drawImage(plan1, (x0 - PX0) * k, (y0 - PY0) * k, w * k, h * k, 0, kopf, B, h * f); g.globalAlpha = 1
   const Q = (p) => { const [x, y] = P(p); return [(x - x0) * f, (y - y0) * f + kopf] }, d = w > 1500 ? 1.7 : 2.1
-  const linie = (z, farbe, dick, punkte) => { g.beginPath(); z.pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...Q(p))); g.strokeStyle = farbe; g.lineWidth = dick * d; g.setLineDash(punkte ? [0.1, punkte * d] : []); g.stroke() }
+  const linie = (z, ton, dick, punkte, strich) => { g.lineCap = strich ? 'butt' : 'round'; g.beginPath(); z.pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...Q(p))); g.strokeStyle = ton; g.lineWidth = dick * d; g.setLineDash(punkte ? [(strich || 0.1) * d, punkte * d] : []); g.stroke() }
   g.lineCap = g.lineJoin = 'round'
   for (const z of r.zuege) linie(z, '#fff', z.lift ? 12 : 13)
-  for (const z of r.zuege) if (!z.lift) { linie(z, STIL.rand, 9.5); linie(z, STIL.piste, 6.5) }
-  for (const z of r.zuege) if (z.lift) { linie(z, STIL.lift, 9); linie(z, STIL.punkt, 4.5, 10) }
+  const beide = gemeinsam(r.zuege, 1 / 1148)
+  for (const z of r.zuege) if (!z.lift) { linie(z, farbe(z, 'rand'), 9.5); linie(z, farbe(z, 'piste'), 6.5) }
+  for (const z of beide) if (!z.lift) linie(z, STIL.piste, 6.5, 14, 14)
+  for (const z of r.zuege) if (z.lift) { linie(z, STIL.lift, 9); linie(z, farbe(z, 'punkt'), 4.5, 10) }
+  for (const z of beide) if (z.lift) { linie(z, STIL.lift, 9); linie(z, RUECK.punkt, 4.5, 10); linie(z, STIL.punkt, 4.5, 20) }
   g.setLineDash([]); g.strokeStyle = '#fff'; g.lineWidth = 2 * d
   for (const [p, dreh] of pfeile(r.zuege, 1 / 1148)) { const [x, y] = Q(p); g.save(); g.translate(x, y); g.rotate(dreh * Math.PI / 180); g.beginPath(); g.moveTo(-1.8 * d, -3.2 * d); g.lineTo(1.8 * d, 0); g.lineTo(-1.8 * d, 3.2 * d); g.stroke(); g.restore() }
   g.textAlign = 'center'; g.textBaseline = 'middle'
@@ -1529,26 +1576,34 @@ async function kartenBild(r) {
     g.fillStyle = lift || route ? '#fff' : FARBE[q.k.d]; g.fill(); g.strokeStyle = lift ? '#3b4656' : route ? FARBE.x : '#fff'; g.lineWidth = 1.8 * d; g.stroke()
     g.fillStyle = lift ? '#1b2430' : route ? FARBE.x : '#fff'; g.fillText(o.ref, x, y + d)
   }
-  const pin = (p, t) => { const [x, y] = Q(p), R = 15 * d; g.beginPath(); g.moveTo(x, y); g.arc(x, y - R * 1.6, R, Math.PI * 0.8, Math.PI * 0.2); g.closePath(); g.fillStyle = '#5a18c9'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2.5 * d; g.stroke(); g.fillStyle = '#fff'; g.font = `700 ${(String(t).length > 1 ? 11 : 15) * d}px ${SCHRIFT}`; g.fillText(t, x, y - R * 1.55) }
+  const pin = (p, t, rueck) => { const [x, y] = Q(p), R = 15 * d; g.beginPath(); g.moveTo(x, y); g.arc(x, y - R * 1.6, R, Math.PI * 0.8, Math.PI * 0.2); g.closePath(); g.fillStyle = rueck ? '#007a3b' : '#5a18c9'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2.5 * d; g.stroke(); g.fillStyle = '#fff'; g.font = `700 ${(String(t).length > 1 ? 11 : 15) * d}px ${SCHRIFT}`; g.fillText(t, x, y - R * 1.55) }
   const start = r.zuege[0].pts[0], ziel = r.zuege.at(-1).pts.at(-1), rund = Math.hypot(...Q(start).map((v, i) => v - Q(ziel)[i])) < 40 * d
-  const marken = planer.teile.filter((t) => t.marke); marken.slice(0, -1).forEach((t, i) => pin(aufPlan.get(t.marke.art === 'l' ? t.marke.a : t.bis), i + 1))
-  if (!rund) pin(start, 'A'); pin(ziel, rund ? 'A/Z' : 'Z')
+  const marken = planer.teile.filter((t) => t.marke); marken.slice(0, -1).forEach((t, i) => pin(aufPlan.get(t.marke.art === 'l' ? t.marke.a : t.bis), i + 1, t.rueck))
+  if (!rund) pin(start, 'A'); pin(ziel, rund ? 'A/Z' : 'Z', planer.teile.at(-1).rueck)
   g.fillStyle = '#111d2b'; g.fillRect(0, 0, B, kopf); g.fillRect(0, c.height - fuss, B, fuss)
   g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#f2f7fc'; g.font = `700 46px ${SCHRIFT}`
   const hoehe = absatz(g, t1, 48, 74, B - 96, 56); g.fillStyle = '#65e4ec'; g.font = `600 36px ${SCHRIFT}`; g.fillText(t2, 48, 74 + hoehe)
   g.fillStyle = '#a3b6c9'; g.font = `400 24px ${SCHRIFT}`; g.fillText(QUELLEN, 48, c.height - 19)
+  legendeBild(g, r, B - 48, c.height - 19, 26, '#f2f7fc')
   return c
 }
+// Farbtafel für Hin- und Rückweg, rechtsbündig
+function legendeBild(g, r, x, y, gr, text) {
+  if (!r.liste.some((q) => q.rueck)) return
+  g.textAlign = 'left'; g.font = `600 ${gr}px ${SCHRIFT}`
+  for (const [t, f] of [['Rückweg', RUECK.piste], ['Hinweg', STIL.piste]]) { x -= g.measureText(t).width; g.fillStyle = text; g.fillText(t, x, y); x -= gr * 1.7; g.fillStyle = f; kasten(g, x, y - gr * 0.55, gr * 1.35, gr * 0.36, gr * 0.17); g.fill(); x -= gr * 1.1 }
+}
 function listenBild(r) {
-  const sicht = r.liste.filter((q) => !q.weg), spalten = sicht.length > 16 ? 2 : 1, S = 860, B = spalten * S + 40, je = Math.ceil(sicht.length / spalten), H = 92
+  const sicht = r.liste.filter((q) => !q.weg), rund = sicht.some((q) => q.rueck), spalten = sicht.length > 16 ? 2 : 1, S = 860, B = spalten * S + 40, je = Math.ceil(sicht.length / spalten), H = 92
   const [t1, t2] = kopfText(r), [, mess] = leinwand(1, 1); mess.font = `700 40px ${SCHRIFT}`
   const h1 = absatz(mess, t1, 0, 0, B - 80, 50, false); mess.font = `600 30px ${SCHRIFT}`; const h2 = absatz(mess, t2, 0, 0, B - 80, 40, false), kopf = h1 + h2 + 62
-  const [c, g] = leinwand(B, kopf + je * H + 96), eng = (t, w) => { if (g.measureText(t).width <= w) return t; while (t && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…' }
+  const [c, g] = leinwand(B, kopf + je * H + (rund ? 140 : 96)), eng = (t, w) => { if (g.measureText(t).width <= w) return t; while (t && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…' }
   g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#111d2b'; g.fillRect(0, 0, B, kopf)
   g.fillStyle = '#f2f7fc'; g.font = `700 40px ${SCHRIFT}`; absatz(g, t1, 40, 62, B - 80, 50); g.fillStyle = '#65e4ec'; g.font = `600 30px ${SCHRIFT}`; absatz(g, t2, 40, 62 + h1, B - 80, 40)
   sicht.forEach((q, i) => {
     const x = 20 + Math.floor(i / je) * S, y = kopf + 14 + (i % je) * H, lift = q.art >= 2, geh = q.art === 1, route = q.art === 0 && q.k.d === 'x'
     if (lift) { g.fillStyle = '#eef2f6'; kasten(g, x + 6, y + 3, S - 12, H - 6, 12); g.fill() }
+    if (rund) { g.fillStyle = q.rueck ? RUECK.piste : STIL.piste; g.fillRect(x + 6, y + 3, 7, H - 3) }
     g.textBaseline = 'middle'; g.textAlign = 'right'; g.fillStyle = '#5b6b7c'; g.font = `600 26px ${SCHRIFT}`; g.fillText(i + 1, x + 58, y + H / 2)
     kasten(g, x + 76, y + 20, 92, 52, 10); g.fillStyle = lift ? STIL.lift : geh ? '#dbe4ec' : route ? '#fff' : FARBE[q.k.d]; g.fill()
     if (route) { g.strokeStyle = FARBE.x; g.lineWidth = 3; g.stroke() }
@@ -1558,6 +1613,7 @@ function listenBild(r) {
     g.textAlign = 'left'; g.fillStyle = '#111d2b'; g.font = `650 30px ${SCHRIFT}`; g.fillText(eng(name, S - 210), x + 188, y + 31); g.fillStyle = '#4c5b6b'; g.font = `400 25px ${SCHRIFT}`; g.fillText(eng(info, S - 210), x + 188, y + 65)
   })
   g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = '#5b6b7c'; g.font = `400 22px ${SCHRIFT}`; g.fillText(eng('Zeiten geschätzt. Es gelten Schilder und Sperren vor Ort. Daten: OpenSkiData, © OpenStreetMap', B - 80), 40, c.height - 32)
+  legendeBild(g, r, B - 40, c.height - 78, 26, '#111d2b')
   return c
 }
 let bildUrls = []
