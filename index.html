@@ -683,11 +683,12 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 h2,h3,p,ol,ul{margin:0;padding:0}
 #map{position:fixed;inset:0;background:#e8eef4;font:inherit}
 .schnee{filter:sepia(.35) hue-rotate(172deg) saturate(1.5) brightness(1.07)}
-.leaflet-control-attribution{font-size:11px!important;color:#3b4656!important;max-width:calc(100vw - 90px)}
+.leaflet-control-attribution{font-size:10px!important;line-height:1.3!important;padding:1px 6px!important;color:#3b4656!important;background:#ffffffb8!important;transition:opacity .6s}
+.leaflet-control-attribution.weg{opacity:0;pointer-events:none}
 .leaflet-control-attribution a{color:#1d4c7c!important}
 #oben{position:fixed;z-index:1000;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
 #oben>*{pointer-events:auto}
-.suche{display:flex;align-items:center;background:var(--panel);border-radius:14px;box-shadow:0 3px 14px #0a111c40;height:50px;padding:0 6px 0 14px}
+.suche{display:flex;align-items:center;background:var(--panel);border-radius:24px;box-shadow:0 2px 10px #0a111c30;height:48px;padding:0 6px 0 16px}
 .suche svg{flex:none;color:var(--muted)}
 .suche input{flex:1;min-width:0;background:none;border:0;outline:0;height:100%;padding:0 10px}
 .suche:focus-within{box-shadow:0 0 0 3px var(--a)}
@@ -704,22 +705,26 @@ input::-webkit-search-cancel-button{display:none}
 #treffer{background:var(--panel);border-radius:14px;margin-top:6px;max-height:52vh;overflow:auto;box-shadow:0 8px 24px #0a111c55}
 #treffer:empty{display:none}
 .zeile{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 14px;text-align:left}
+.haken{width:20px;flex:none;color:var(--a);font-weight:700}
+.hilfe{width:100%;min-height:48px;margin-top:6px;color:var(--muted);font-size:.92rem;text-align:center}
 .zeile+.zeile{border-top:1px solid var(--stroke)}
 .zeile small{display:block;color:var(--muted);font-size:.86rem}
 .zeile>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
 .nr{flex:none;min-width:38px;height:28px;padding:0 6px;border-radius:6px;display:inline-grid;place-items:center;font-weight:700;font-size:.86rem;color:#fff;background:var(--lift);box-shadow:inset 0 0 0 1px #ffffff30}
 .nr.b{background:var(--blau)}.nr.r{background:var(--rot)}.nr.s{background:var(--schwarz);box-shadow:inset 0 0 0 1.5px #ffffff90}
 .nr.x{background:#fff;color:var(--rot);box-shadow:inset 0 0 0 2px var(--rot)}.nr.h{background:#8a4b12}.nr.m{background:#e3121f;border-radius:50%;min-width:28px;width:28px;padding:0}.nr.c{background:var(--light)}
-#rechts{position:fixed;z-index:900;right:12px;bottom:max(calc(106px + env(safe-area-inset-bottom)),calc(var(--blatt,0px) + 12px));display:grid;gap:10px}
-#rechts button{width:54px;height:54px;border-radius:16px;background:var(--panel);box-shadow:0 3px 12px #0a111c50;display:grid;place-items:center}
-#ort[aria-pressed=true]{background:#e3121f;color:#fff}
-#unten{position:fixed;z-index:900;left:12px;right:12px;bottom:calc(40px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:stretch}
+#rechts{position:fixed;z-index:900;right:12px;bottom:max(calc(24px + env(safe-area-inset-bottom)),calc(var(--blatt,0px) + 12px));display:grid;background:var(--panel);border-radius:24px;box-shadow:0 2px 10px #0a111c30;overflow:hidden}
+#rechts button{width:48px;height:50px;display:grid;place-items:center}
+#rechts button+button{border-top:1px solid var(--stroke)}
+#rechts svg{width:22px;height:22px}
+#rechts button:focus-visible{outline-offset:-4px;border-radius:24px}
+#ort[aria-pressed=true]{color:#ff5a63}
+#unten{position:fixed;z-index:900;left:12px;bottom:calc(24px + env(safe-area-inset-bottom))}
 .haupt{background:var(--a);color:var(--a-ink);font-weight:700;border-radius:14px;min-height:52px;padding:0 20px}
 .haupt:hover{background:#9df2f5}.haupt:active{background:#40ccd8}
-#unten .haupt{flex:1;box-shadow:0 3px 14px #0a111c50}
-#unten #info{width:54px;border-radius:14px;background:var(--panel);display:grid;place-items:center;box-shadow:0 3px 12px #0a111c50}
-#wo{position:fixed;z-index:899;left:12px;bottom:calc(104px + env(safe-area-inset-bottom));max-width:calc(100vw - 96px);background:var(--panel);border-radius:12px;padding:9px 13px;font-size:.92rem;box-shadow:0 3px 12px #0a111c50}
-#wo:empty{display:none}
+#unten .haupt{min-height:48px;padding:0 24px;border-radius:24px;box-shadow:0 2px 10px #0a111c30}
+#wo{position:fixed;z-index:899;left:12px;bottom:calc(82px + env(safe-area-inset-bottom));max-width:calc(100vw - 84px);background:var(--panel);border-radius:18px;padding:7px 14px;font-size:.9rem;box-shadow:0 2px 10px #0a111c30}
+#wo:empty,#wo.weg{display:none}
 #blatt{position:fixed;z-index:1100;left:0;right:0;bottom:0;max-height:62vh;display:flex;flex-direction:column;background:var(--panel);border-radius:16px 16px 0 0;box-shadow:0 -6px 28px #0a111c66;transition:transform .22s ease-out}
 #blatt[hidden]{display:none}
 #kopf{display:flex;align-items:center;gap:12px;padding:10px 8px 6px 18px}
@@ -780,7 +785,7 @@ input::-webkit-search-cancel-button{display:none}
 .marke b{transform:rotate(45deg);color:#fff;font-size:12px}
 @media(min-width:800px){
 #oben{width:404px;right:auto}#filter{flex-wrap:wrap;overflow:visible}
-#unten{width:380px;right:auto}#blatt{left:12px;right:auto;width:380px;bottom:24px;border-radius:16px;max-height:calc(100vh - 210px)}
+#blatt{left:12px;right:auto;width:380px;bottom:24px;border-radius:16px;max-height:calc(100vh - 210px)}
 #rechts{bottom:28px}#blatt.klein,#blatt.halb.klein{max-height:66px}#blatt.halb{max-height:calc(100vh - 210px)}#meldung{left:50%}#wahl{width:420px;right:auto}#wo{left:404px;bottom:24px;max-width:340px}}
 </style>
 </head>
@@ -794,10 +799,10 @@ input::-webkit-search-cancel-button{display:none}
 </div>
 <div id="wo" role="status"></div>
 <div id="rechts">
-<button id="ebene" aria-label="Hintergrund wechseln"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></button>
+<button id="ebene" aria-label="Ansicht wechseln, Hilfe und Quellen"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></button>
 <button id="ort" aria-label="Meinen Standort zeigen" aria-pressed="false"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke-linecap="round"/></svg></button>
 </div>
-<div id="unten"><button class="haupt" id="planen">Route planen</button><button id="info" aria-label="Hilfe und Offline-Karte"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.2v.1"/></svg></button></div>
+<div id="unten"><button class="haupt" id="planen">Route planen</button></div>
 <section id="blatt" hidden aria-labelledby="titel"><div id="kopf"><h2 id="titel"></h2><button class="rund" id="klein" aria-label="Route einklappen" aria-expanded="true" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg></button><button class="rund" id="zu" aria-label="Schließen">✕</button></div><div id="inhalt"></div></section>
 <div id="wahl" hidden><span>Tippe auf die Karte</span><button id="wahlx">Abbrechen</button></div>
 <div id="meldung" role="status"></div>
@@ -892,6 +897,9 @@ function planNaechstes(p) { // Tipp auf den Plan -> nächste Piste, nächster Li
 // ---------- Karte ----------
 const map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 7, maxZoom: 18, zoomSnap: 0.25, maxBoundsViscosity: 0.8, renderer: L.canvas({ tolerance: 11, padding: 0.4 }) })
 map.attributionControl.setPrefix(false).setPosition('bottomleft')
+// Quellen beim Öffnen und nach jedem Wechsel der Ansicht kurz zeigen, dauerhaft stehen sie unter Ansicht > Hilfe, Notfall und Quellen
+let qt
+function quellenKurz() { const e = map.attributionControl.getContainer(); e.classList.remove('weg'); clearTimeout(qt); qt = setTimeout(() => e.classList.add('weg'), 5000) }
 const B = 'https://mapsneu.wien.gv.at/basemap/'
 const kachel = (pfad, opt = {}) => L.tileLayer(B + pfad, { maxNativeZoom: 17, maxZoom: 18, crossOrigin: 'anonymous', ...opt })
 const QUELLE = '<a href="https://basemap.at">basemap.at</a> · Pisten: OpenSkiData, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Hütten: Overture Maps'
@@ -906,7 +914,7 @@ map.getPane('flaechen').style.pointerEvents = 'none'
 map.getPane('route').style.pointerEvents = 'none'
 const malFlaeche = L.canvas({ pane: 'flaechen', padding: 0.4 }), malLinie = L.canvas({ pane: 'linien', tolerance: 11, padding: 0.4 }), malRoute = L.canvas({ pane: 'route', padding: 0.4 })
 const gebiet = L.latLngBounds(Array.from({ length: anzahl }, (_, i) => ll(i)))
-const planBild = L.imageOverlay(PISTENPLAN, [pLL(PX0, PY1), pLL(PX1, PY0)], { pane: 'tilePane', attribution: 'Pistenplan: © Bergbahn AG Kitzbühel, bearbeitet · Daten: OpenSkiData, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' })
+const planBild = L.imageOverlay(PISTENPLAN, [pLL(PX0, PY1), pLL(PX1, PY0)], { pane: 'tilePane', attribution: 'Plan © Bergbahn AG Kitzbühel, bearbeitet · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' })
 // Über dem Bild geht der Himmel weiter, darunter der Schnee. So hat die Gesamtansicht am Handy keine harten Kanten im Nichts.
 const flaeche = (id, y0, y1, zIndex, lage, stufen) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('viewBox', '0 0 100 100'); e.setAttribute('preserveAspectRatio', 'none'); e.innerHTML = `<defs><linearGradient id="${id}" ${lage}>${stufen.map(([o, f, a = 1]) => `<stop offset="${o}" stop-color="${f}" stop-opacity="${a}"/>`).join('')}</linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>`; return L.svgOverlay(e, [pLL(PX0, y1), pLL(PX1, y0)], { pane: 'tilePane', zIndex }) }
 const SCHNEE = '#eef1f3', planRand = L.layerGroup([
@@ -979,11 +987,11 @@ function setzAnsicht(k) {
     } else { if (mitte) map.setView(mitte, 13, { animate: false }); else map.fitBounds(gebiet, { paddingTopLeft: [10, 120], paddingBottomRight: [10, 90], animate: false }); map.setMinZoom(10) }
   }
   if (bild) { planRand.addTo(map); planBild.addTo(map) } else gruende.find((g) => g[0] === k)[2].addTo(map)
-  document.body.classList.toggle('bild', bild); ansicht(); staerke()
+  document.body.classList.toggle('bild', bild); ansicht(); staerke(); quellenKurz()
 }
 $('ebene').onclick = () => {
-  blatt('ansicht', 'Ansicht', ANSICHTEN.map(([k, t, u]) => `<button class="zeile" data-k="${k}" aria-pressed="${grund === k}"><span class="nr c">${grund === k ? '✓' : ''}</span><span>${t}<small>${u}</small></span></button>`).join(''))
-  $('inhalt').onclick = (e) => { const k = e.target.closest('button')?.dataset.k; if (!k) return; schliess(); setzAnsicht(k); if (pos) zeigPos(); if (plan.start && plan.ziel && routeE.getLayers().length) planer(true) }
+  blatt('ansicht', 'Ansicht', ANSICHTEN.map(([k, t, u]) => `<button class="zeile" data-k="${k}" aria-pressed="${grund === k}"><span class="haken">${grund === k ? '✓' : ''}</span><span>${t}<small>${u}</small></span></button>`).join('') + '<button class="hilfe" data-hilfe>Hilfe, Notfall und Quellen</button>')
+  $('inhalt').onclick = (e) => { if ('hilfe' in e.target.dataset) return hilfe(); const k = e.target.closest('button')?.dataset.k; if (!k) return; schliess(); setzAnsicht(k); if (pos) zeigPos(); if (plan.start && plan.ziel && routeE.getLayers().length) planer(true) }
 }
 
 // ---------- Meldungen und Blatt ----------
@@ -1046,6 +1054,7 @@ function standortAn() {
   if (uhr === null) uhr = navigator.geolocation.watchPosition(neuePos, posFehler, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 })
   return true
 }
+let ft = 0
 function neuePos(p) {
   const { latitude: la, longitude: lo, accuracy: g, altitude: h, heading, speed } = p.coords, erste = !pos
   pos = { la, lo, g, h, x: lo * 1e5, y: la * 1e5, t: Date.now() }
@@ -1059,6 +1068,8 @@ function neuePos(p) {
   const fern = gebiet.pad(0.15).contains([la, lo]) ? 0 : map.distance([la, lo], gebiet.getCenter())
   if (fern) { $('wo').textContent = `Du bist rund ${strecke(fern)} vom Skigebiet entfernt.`; if (erste) { folge = false; $('ort').setAttribute('aria-pressed', false) } }
   else { $('wo').textContent = ausserhalb ? 'Du bist außerhalb des Pistenplans. Die Winterkarte zeigt deine Position.' : woBin(); if (folge) hinZuMir(erste) }
+  // Weit weg genügt der Hinweis einmal kurz
+  if (!fern && !ausserhalb) { clearTimeout(ft); ft = 0; $('wo').classList.remove('weg') } else if (!ft) ft = setTimeout(() => $('wo').classList.add('weg'), 6000)
   for (const f of wartend.splice(0)) f()
   zeigSchritt()
   if (g > 500 && !ungenauGezeigt && !fern) { ungenauGezeigt = true; ortungHilfe('ungenau') }
@@ -1600,7 +1611,7 @@ async function ladeOffline(knopf) {
   if (!fehl) speicher.setz('offline', 1)
   melde(fehl ? `${fehl} Kartenteile fehlen noch.` : 'Die Winterkarte funktioniert jetzt auch ohne Empfang.')
 }
-$('info').onclick = () => {
+function hilfe() {
   blatt('info', 'KitzSki-Karte', `<h3 style="margin-top:0">Ohne Empfang nutzen</h3><p>${kannOffline ? 'Pistenplan, Suche, Routen und GPS laufen nach dem ersten Öffnen ohne Internet. Die Winterkarte kannst du hier im WLAN zusätzlich speichern.' : 'Dafür muss die Karte über eine https-Adresse geöffnet sein.'}</p>
 ${kannOffline ? `<div class="knoepfe"><button data-t="offline">${speicher.lies('offline', 0) ? 'Karte ist gespeichert' : 'Karte speichern'}</button></div>` : ''}
 <h3>Notfall</h3><p>Bergrettung <a href="tel:140">140</a>, Euro-Notruf <a href="tel:112">112</a>.${pos ? ` Deine Position: <b style="color:var(--ink)">${pos.la.toFixed(5)}, ${pos.lo.toFixed(5)}</b>, auf ${zahl(pos.g)} m genau.` : ' Mit eingeschaltetem Standort stehen hier deine Koordinaten.'}</p>
@@ -1610,6 +1621,11 @@ ${pos ? '<div class="knoepfe"><button data-t="koord">Koordinaten kopieren</butto
 <p>Keine offizielle Karte von KitzSki. Kitzbüheler Horn, Bichlalm, Gaisberg und Reith fehlen, weil man sie nur mit Bus oder Auto erreicht. Lage, Schwierigkeit und Verbindungen können Fehler haben. Es gelten immer Beschilderung, Sperren und Lawinenwarnungen vor Ort. <a href="https://map.kitzski.at/de/winter/" target="_blank" rel="noopener">Offizieller Lift- und Pistenstatus</a></p>
 <p>Quellen: Pisten und Lifte aus <a href="https://openskidata.org/" target="_blank" rel="noopener">OpenSkiData / OpenSkiMap.org</a>, © OpenStreetMap-Mitwirkende (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>), Skimap.org, Who's On First, © Mapterhorn. Hütten: Overture Maps Foundation (CDLA Permissive 2.0). Pistenplan 2026/27: © Bergbahn AG Kitzbühel. Kartengrund: <a href="https://basemap.at" target="_blank" rel="noopener">basemap.at</a>. Datenstand Dezember 2026.</p>`)
   $('inhalt').onclick = (e) => { const t = e.target.dataset.t; if (t === 'offline') ladeOffline(e.target); if (t === 'koord') kopiere(`${pos.la.toFixed(5)}, ${pos.lo.toFixed(5)}`, 'Koordinaten kopiert.') }
+}
+// Kommt beim Öffnen eine neue Version an, gleich neu laden, solange noch niemand etwas angetippt hat
+if (kannOffline) {
+  let beruehrt = false; addEventListener('pointerdown', () => { beruehrt = true }, { once: true, capture: true })
+  navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'neu' && !beruehrt) location.reload() })
 }
 if (kannOffline) navigator.serviceWorker.register('karte-sw.js', { scope: location.pathname }).catch(() => {})
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (waehle) $('wahlx').click(); else schliess() } })

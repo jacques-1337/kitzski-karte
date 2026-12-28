@@ -20,9 +20,13 @@ self.addEventListener('fetch', (e) => {
   } else if (e.request.mode === 'navigate' && e.request.url.split(/[?#]/)[0] === self.registration.scope) {
     e.respondWith(caches.open(SEITE).then(async (c) => {
       const da = await c.match('karte')
-      const neu = fetch(e.request).then((r) => { if (r.ok) return c.put('karte', sauber(r.clone())).then(() => r); return r })
+      const neu = fetch(self.registration.scope, { cache: 'no-cache' }).then((r) => { if (r.ok) return c.put('karte', sauber(r.clone())).then(() => r); return r })
       if (!da) return neu
-      e.waitUntil(neu.catch(() => {}))
+      const alt = da.headers.get('etag')
+      e.waitUntil(neu.then(async (r) => {
+        if (!r.ok || !alt || !r.headers.get('etag') || r.headers.get('etag') === alt) return
+        for (const k of await self.clients.matchAll({ type: 'window' })) if (k.url.split(/[?#]/)[0] === self.registration.scope) k.postMessage('neu')
+      }).catch(() => {}))
       return da
     }))
   }
