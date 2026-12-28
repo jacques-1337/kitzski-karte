@@ -739,15 +739,27 @@ input::-webkit-search-cancel-button{display:none}
 .knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .knoepfe button{flex:1 1 auto;min-height:48px;border-radius:10px;padding:0 16px;background:var(--light);font-weight:580}
 .knoepfe .haupt{background:var(--a);color:var(--a-ink);font-weight:700}
-.punkt{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.punkt label{width:46px;flex:none;color:var(--muted);font-size:.9rem}
+.punkt{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.punkt label{width:42px;flex:none;color:var(--muted);font-size:.9rem}
 .punkt>button.feld{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;background:var(--bg);border-radius:10px;text-align:left;overflow-wrap:anywhere}
 .punkt>button.feld.leer{color:var(--muted)}
-.dazu{display:block;min-height:44px;margin:-4px 0 4px 54px;padding:0 12px;color:var(--a);font-weight:580;font-size:.94rem}
-.punkt .rund{color:var(--muted)}
+.dazu{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;margin:-2px 0 6px}
+.dazu button{min-height:44px;padding:0;color:var(--a);font-weight:580;font-size:.94rem}
+.optionen{border-top:1px solid var(--stroke);margin:0 -18px 14px;padding:0 18px;border-bottom:1px solid var(--stroke)}
+.optionen summary{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none;font-weight:580}
+.optionen summary::-webkit-details-marker{display:none}
+.optionen summary small{flex:1;color:var(--muted);font-weight:400;font-size:.88rem;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.optionen summary::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);flex:none;margin-right:4px}
+.optionen[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.strecke{display:flex;align-items:center;margin:0 -18px;border-top:1px solid var(--stroke);padding-right:8px}
+.strecke .zeile{border:0;padding-left:18px;flex:1 1 0;width:auto}.strecke .rund{color:var(--muted)}
+.rund.sicher{width:auto;padding:0 12px;color:#fff;background:var(--rot);font-size:.88rem;font-weight:650}
+#sn{width:100%;height:50px;margin-bottom:12px;padding:0 14px;border:1px solid var(--stroke);border-radius:10px;background:var(--bg);color:var(--ink);font-size:1rem}
+#sn::selection{background:#2f6f7a;color:#fff}
+.punkt .rund{color:var(--muted);width:40px;margin-right:-10px}
 .schalter{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 #blatt.halb{max-height:50vh}#blatt.klein{max-height:calc(66px + env(safe-area-inset-bottom));overflow:hidden}#blatt.klein #inhalt{visibility:hidden}#blatt.klein #klein svg{transform:rotate(180deg)}
-.halb .schalter{flex-wrap:nowrap;overflow-x:auto;margin:10px -18px 12px;padding:2px 18px;scrollbar-width:none}.halb .schalter button{flex:none}
+
 .schalter button{min-height:44px;border-radius:22px;padding:0 14px;background:var(--light);font-size:.94rem}
 .schalter button[aria-pressed=true]{background:var(--tint);color:var(--a);box-shadow:inset 0 0 0 1.5px var(--a);font-weight:580}
 .andrang{display:flex;gap:4px;padding:4px;margin:0 0 14px;border-radius:12px;background:var(--bg)}
@@ -1036,7 +1048,7 @@ function zeigOrt(o, hin) {
   const zu = gesperrt.has(o.id)
   blatt('ort', abzeichen(o) + ' ' + esc(o.name || 'Piste ' + o.ref), `<p>${o.art === 'c' ? 'Gewählter Punkt auf der Karte' : unterzeile(o)}${o.d === 'x' ? '. Skirouten sind nicht präpariert. Nur befahren, wenn sie offiziell geöffnet sind.' : ''}</p>
 <div class="werte">${w.map(([a, b]) => `<div>${a}<span>${b}</span></div>`).join('')}</div>
-<div class="knoepfe"><button class="haupt" data-t="ziel">${o.art === 'p' ? 'Diese Piste fahren' : 'Hierhin'}</button><button data-t="start">Als Start</button><button data-t="stopp">Als Zwischenstopp</button>${o.art === 'p' || o.art === 'l' ? `<button data-t="sperr">${zu ? 'Sperre aufheben' : 'Als gesperrt merken'}</button>` : ''}</div>
+<div class="knoepfe"><button class="haupt" data-t="ziel">${o.art === 'p' ? 'Diese Piste fahren' : 'Hierhin'}</button><button data-t="start">Als Start</button>${plan.ziel && plan.stopps.length < 8 ? '<button data-t="stopp">An Route anhängen</button>' : ''}${o.art === 'p' || o.art === 'l' ? `<button data-t="sperr">${zu ? 'Sperre aufheben' : 'Als gesperrt merken'}</button>` : ''}</div>
 ${zu ? '<p class="hinweis">Du hast das als gesperrt markiert. Routen führen nicht darüber.</p>' : ''}`)
   const b = markiere(o)
   if (!b) return
@@ -1044,7 +1056,7 @@ ${zu ? '<p class="hinweis">Du hast das als gesperrt markiert. Routen führen nic
   $('inhalt').onclick = (e) => {
     const t = e.target.dataset.t; if (!t) return
     if (t === 'sperr') { sperre(o.id); return zeigOrt(o) }
-    if (t === 'start') plan.start = o; else if (t === 'stopp') plan.stopps.push(o); else { plan.ziel = o; plan.start ||= standardStart() }
+    if (t === 'start') plan.start = o; else if (t === 'stopp') setz('neu', o); else { plan.ziel = o; plan.start ||= standardStart() }
     planer(true)
   }
 }
@@ -1238,7 +1250,7 @@ function berechne(punkte, o) {
   }
   // Rundfahrt: Ab dem Zwischenstopp, der am weitesten vom Start weg ist, beginnt der Rückweg.
   const von = teile[0].von, stopps = teile.filter((t) => t.marke).slice(0, -1)
-  if (stopps.length && abstand(von, teile.at(-1).bis) < 1000) {
+  if (stopps.length && (punkte[0] === punkte.at(-1) || abstand(von, teile.at(-1).bis) < 1000)) {
     const weit = stopps.reduce((a, t) => (abstand(von, t.bis) > abstand(von, a.bis) ? t : a)), i = teile.indexOf(weit)
     teile.forEach((t, j) => { t.rueck = j > i })
   }
@@ -1400,6 +1412,7 @@ function pfeile(zuege, e) {
 }
 
 // ---------- Planer ----------
+const STERN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6.2 6.8.8-5 4.6 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.6 6.8-.8z"/></svg>'
 const plan = { start: null, stopps: [], ziel: null, meide: { s: 0, r: 0, x: 1, t: 0, ...speicher.lies('meide', {}) } }
 const routeE = L.layerGroup().addTo(map)
 let waehle = null, feld = null
@@ -1408,8 +1421,18 @@ const BASIS = orte.get('l:G8')
 const imGebiet = () => pos && nahe(pos.x, pos.y, null, 500).length > 0 && Math.hypot((X(BASIS.a) - pos.x) * KX, (Y(BASIS.a) - pos.y) * KY) > 1000
 const standardStart = () => (imGebiet() ? ICH : BASIS)
 const punkteListe = () => [plan.start, ...plan.stopps, plan.ziel].filter(Boolean)
-function setz(f, o) { if (f === 'start') plan.start = o; else if (f === 'ziel') plan.ziel = o; else plan.stopps[f] = o }
-function feldHtml(f, name, o) { return `<div class="punkt"><label>${name}</label><button class="feld ${o ? '' : 'leer'}" data-f="${f}">${o ? abzeichen(o) + '<span>' + esc(o === BASIS ? 'Talstation Panoramabahn' : o.name || 'Piste ' + o.ref) + '</span>' : f === 'start' ? 'Wo startest du?' : 'Wohin?'}</button>${typeof f === 'number' ? `<button class="rund" data-weg="${f}" aria-label="Zwischenstopp entfernen">✕</button>` : ''}</div>` }
+// 'neu' hängt einen Punkt hinten an: Das bisherige Ziel wird zum Zwischenpunkt.
+function setz(f, o) {
+  if (f === 'neu') f = !plan.start ? 'start' : 'ziel', f === 'ziel' && plan.ziel && plan.stopps.push(plan.ziel)
+  if (f === 'start') plan.start = o; else if (f === 'ziel') plan.ziel = o; else plan.stopps[f] = o
+}
+function setzListe(l) { plan.start = l[0] || null; plan.ziel = l.length > 1 ? l.at(-1) : null; plan.stopps = l.slice(1, -1) }
+function loesche(f) { if (f === 'start') plan.start = null; else if (f === 'ziel') plan.ziel = plan.stopps.pop() || null; else plan.stopps.splice(f, 1) }
+// Zurück geht es zum Start, vom eigenen Standort aus zur Talstation
+const heim = () => (!plan.start || plan.start.art === 'me' ? BASIS : plan.start)
+let optOffen = false
+const MEIDE = [['s', 'Ohne schwarze'], ['r', 'Ohne rote'], ['x', 'Ohne Skirouten'], ['t', 'Ohne Schlepplifte']]
+function feldHtml(f, name, o) { return `<div class="punkt"><label>${name}</label><button class="feld ${o ? '' : 'leer'}" data-f="${f}">${o ? abzeichen(o) + '<span>' + esc(o === BASIS ? 'Talstation Panoramabahn' : o.name || 'Piste ' + o.ref) + '</span>' : f === 'start' ? 'Wo startest du?' : 'Wohin?'}</button>${o ? `<button class="rund" data-weg="${f}" aria-label="${name === 'Start' || name === 'Ziel' ? name : 'Punkt ' + name} löschen">✕</button>` : ''}</div>` }
 function planer(zeigen) {
   hervor.clearLayers(); routeE.clearLayers(); planDeckung(1)
   let aus = '', grenzen = null, legende = ''
@@ -1435,20 +1458,23 @@ function planer(zeigen) {
             : [`<span class="nr l">${esc(q.l.ref || 'Lift')}</span>`, esc(q.l.name), q.art === 3 ? 'Mit der Bahn ins Tal' : `${LIFT[q.l.t]}, ${dauer(q.l.dauer)}${q.warte ? ' + ca. ' + dauer(q.warte) + ' anstehen' : ''}`]
         const rund = sicht.some((q) => q.rueck), teil = (q, i) => (rund ? ` class="${q.rueck ? 'zurueck' : 'hin'}"${!i || sicht[i - 1].rueck !== q.rueck ? ` data-teil="${q.rueck ? 'Rückweg' : 'Hinweg'}"` : ''}` : '')
         if (rund) legende = '<p class="legende"><span class="hin">Hinweg</span><span class="zurueck">Rückweg</span></p>'
-        aus = `<div class="knoepfe"><button class="haupt" data-t="teilen">Link teilen</button><button class="haupt" data-t="bilder">Als Bild teilen</button></div><div id="linkfeld" hidden><p>Link gedrückt halten und kopieren:</p><input readonly aria-label="Link zur Route"></div>
+        aus = `<div class="knoepfe"><button data-t="speichern">Speichern</button><button data-t="teilen">Link teilen</button><button data-t="bilder">Als Bild</button></div><div id="linkfeld" hidden><p>Link gedrückt halten und kopieren:</p><input readonly aria-label="Link zur Route"></div>
 <div class="werte"><div>ca. ${dauer(zeit)}<span>${warten ? 'davon ' + dauer(warten) + ' Anstehen' : 'ohne Anstehen'}, ohne Pausen</span></div><div>${strecke(pisteM)}<span>Piste, ${zahl(ab)} m bergab</span></div><div>${nl}<span>${nl === 1 ? 'Lift' : 'Lifte'}</span></div></div>
 ${sicht.length ? '' : '<p>Du bist schon da.</p>'}<p id="hier"></p><ol id="schritte">${sicht.map((q, i) => { const [a, b, c] = text(q); const id = q.art === 0 ? q.k.g && 'p:' + q.k.g : q.l && q.l.id; return `<li${teil(q, i)}><button class="zeile" data-s="${i}">${a}<span>${b}<small>${c}</small></span></button>${id ? `<button class="rund" data-sperr="${esc(id)}" aria-label="${b} ist gesperrt, Route neu berechnen" title="Gesperrt? Umfahren">Zu?</button>` : ''}</li>` }).join('')}</ol>
-<div class="knoepfe"><button data-t="neu">Neu beginnen</button></div>
+<div class="knoepfe"><button data-t="neu">Neu beginnen</button>${strecken().length ? '<button data-t="strecken">Meine Strecken</button>' : ''}</div>
 <p class="hinweis">Die Karte kennt aktuelle Sperren nicht. Es gelten immer die Schilder und der <a href="https://map.kitzski.at/de/winter/" target="_blank" rel="noopener">offizielle Status</a>. Ist etwas zu, tippe in der Liste auf „Zu?“.</p>`
         planer.sicht = sicht; planer.teile = r.teile; planDeckung(0.62)
       }
     } catch (e) { if (!(e instanceof Fehler)) throw e; aus = `<p class="hinweis">${esc(e.message)}</p>` }
   }
   const sp = [...gesperrt].map((i) => orte.get(i))
-  blatt('plan', 'Route planen', legende + feldHtml('start', 'Start', plan.start) + plan.stopps.map((o, i) => feldHtml(i, 'Über', o)).join('') + (plan.stopps.length < 8 ? '<button class="dazu" data-t="mehr">+ Zwischenstopp</button>' : '') + feldHtml('ziel', 'Ziel', plan.ziel) +
-    `<div class="schalter">${(plan.ziel ? plan.ziel !== BASIS : plan.stopps.length) && plan.stopps.length < 8 ? '<button data-t="zurueck">+ Zurück zur Talstation</button>' : ''}${[['s', 'Ohne schwarze'], ['r', 'Ohne rote'], ['x', 'Ohne Skirouten'], ['t', 'Ohne Schlepplifte']].map(([k, t]) => `<button data-m="${k}" aria-pressed="${!!plan.meide[k]}">${t}</button>`).join('')}</div>` +
-    `<div class="andrang" role="group" aria-label="Andrang an den Liften">${ANDRANG.map((t, i) => `<button data-a="${i}" aria-pressed="${andrang === i}">${t}</button>`).join('')}</div>` +
-    (sp.length ? `<p>Als gesperrt gemerkt (antippen zum Aufheben)</p><div class="schalter">${sp.map((o) => `<button data-sperr="${esc(o.id)}">${esc(titel(o))} ✕</button>`).join('')}</div>` : '') + aus)
+  blatt('plan', 'Route planen', legende + feldHtml('start', 'Start', plan.start) + plan.stopps.map((o, i) => feldHtml(i, String(i + 1), o)).join('') + feldHtml('ziel', 'Ziel', plan.ziel) +
+    (plan.stopps.length < 8 && (plan.start || plan.ziel) ? `<div class="dazu"><button data-t="mehr">+ Punkt hinzufügen</button>${plan.ziel && plan.ziel !== heim() ? `<button data-t="zurueck">↩ ${heim() === BASIS ? 'Zurück zur Talstation' : 'Zurück zum Start'}</button>` : ''}</div>` : '') +
+    `<details class="optionen"${optOffen ? ' open' : ''}><summary>Optionen<small>${[ANDRANG[andrang], ...MEIDE.filter(([k]) => plan.meide[k]).map(([, t]) => t.toLowerCase().replace('ski', 'Ski').replace('schlepp', 'Schlepp'))].join(', ')}</small></summary>
+<div class="andrang" role="group" aria-label="Andrang an den Liften">${ANDRANG.map((t, i) => `<button data-a="${i}" aria-pressed="${andrang === i}">${t}</button>`).join('')}</div>
+<div class="schalter">${MEIDE.map(([k, t]) => `<button data-m="${k}" aria-pressed="${!!plan.meide[k]}">${t}</button>`).join('')}</div></details>` +
+    (sp.length ? `<p>Als gesperrt gemerkt (antippen zum Aufheben)</p><div class="schalter">${sp.map((o) => `<button data-sperr="${esc(o.id)}">${esc(titel(o))} ✕</button>`).join('')}</div>` : '') + aus + (plan.start && plan.ziel ? '' : streckenHtml()))
+  $('inhalt').querySelector('.optionen').ontoggle = (e) => { optOffen = e.target.open }
   if (grenzen) $('blatt').classList.add('halb'); else $('blatt').classList.remove('halb')
   if (grenzen && zeigen) passe(grenzen)
   $('inhalt').onclick = planKlick
@@ -1459,27 +1485,32 @@ function planKlick(e) {
   const b = e.target.closest('button'); if (!b) return
   const d = b.dataset
   if (d.f !== undefined) return auswahl(isNaN(d.f) ? d.f : +d.f)
-  if (d.weg !== undefined) { plan.stopps.splice(+d.weg, 1); return planer(true) }
+  if (d.weg !== undefined) { loesche(isNaN(d.weg) ? d.weg : +d.weg); if (!plan.start || !plan.ziel) history.replaceState(null, '', location.pathname + location.search); return planer(true) }
+  if (d.lade !== undefined || d.raus !== undefined) return streckenKlick(b)
   if (d.m) { plan.meide[d.m] = plan.meide[d.m] ? 0 : 1; speicher.setz('meide', plan.meide); return planer(true) }
   if (d.a) { andrang = +d.a; speicher.setz('andrang', andrang); return planer(true) }
   if (d.sperr) { sperre(d.sperr); return planer(true) }
   if (d.s !== undefined) return passe(L.latLngBounds(planer.sicht[+d.s].pts))
-  if (d.t === 'zurueck') { if (plan.ziel) plan.stopps.push(plan.ziel); plan.ziel = BASIS; return planer(true) }
-  if (d.t === 'mehr') return auswahl(plan.stopps.length)
+  if (d.t === 'zurueck') { setz('neu', heim()); return planer(true) }
+  if (d.t === 'mehr') return auswahl('neu')
+  if (d.t === 'speichern') return speichern()
+  if (d.t === 'strecken') { blatt('strecken', 'Meine Strecken', streckenHtml(false)); $('inhalt').onclick = planKlick; return }
   if (d.t === 'neu') { plan.start = standardStart(); plan.ziel = null; plan.stopps = []; planDeckung(1); history.replaceState(null, '', location.pathname + location.search); return planer() }
   if (d.t === 'teilen') teile()
   if (d.t === 'bilder') zeigBilder()
 }
 function auswahl(f) {
   feld = f
-  blatt('wahl', f === 'start' ? 'Start wählen' : f === 'ziel' ? 'Ziel wählen' : 'Zwischenstopp wählen', `<div class="knoepfe"><button data-t="basis">Talstation Panoramabahn</button><button data-t="ich">Mein Standort</button><button data-t="karte">Auf der Karte</button></div>
+  const l = punkteListe(), nr = f === 'start' ? 0 : f === 'ziel' ? l.length - 1 : f === 'neu' ? -1 : f + 1, ordnen = nr >= 0 && l.length > 2 && plan.start && plan.ziel
+  blatt('wahl', f === 'start' ? 'Start wählen' : f === 'ziel' ? 'Ziel wählen' : f === 'neu' ? 'Punkt hinzufügen' : `Punkt ${nr} ändern`, `${ordnen ? `<div class="knoepfe">${nr ? '<button data-zug="-1">↑ Früher fahren</button>' : ''}${nr < l.length - 1 ? '<button data-zug="1">↓ Später fahren</button>' : ''}</div>` : ''}<div class="knoepfe"><button data-t="basis">Talstation Panoramabahn</button><button data-t="ich">Mein Standort</button><button data-t="karte">Auf der Karte</button></div>
 <div class="suche" style="background:var(--bg);box-shadow:none"><input id="fq" type="search" autocomplete="off" placeholder="Piste, Lift oder Hütte" aria-label="Piste, Lift oder Hütte suchen"></div><div id="ft"></div>`)
   $('fq').oninput = () => { const v = $('fq').value; $('ft').innerHTML = suche(v).map(trefferzeile).join('') || (v.trim() ? '<div class="zeile">Nichts gefunden</div>' : '') }
   $('fq').onkeydown = (e) => { if (e.key === 'Enter') $('ft').querySelector('button')?.click() }
   $('fq').focus()
   $('inhalt').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return
-    if (b.dataset.id) { setz(feld, orte.get(b.dataset.id)); planer(true) }
+    if (b.dataset.zug) { const m = nr + +b.dataset.zug; [l[nr], l[m]] = [l[m], l[nr]]; setzListe(l); planer(true) }
+    else if (b.dataset.id) { setz(feld, orte.get(b.dataset.id)); planer(true) }
     else if (b.dataset.t === 'basis') { setz(feld, BASIS); planer(true) }
     else if (b.dataset.t === 'ich') { setz(feld, ICH); standortAn(); planer(true) }
     else if (b.dataset.t === 'karte') { waehle = true; schliess(); $('unten').style.display = 'none'; $('oben').style.display = 'none'; $('wahl').hidden = false }
@@ -1487,7 +1518,12 @@ function auswahl(f) {
 }
 function wahlEnde() { waehle = null; $('wahl').hidden = true; $('oben').style.display = '' }
 $('wahlx').onclick = () => { wahlEnde(); planer() }
-function kartenpunkt(la, lo) { const x = Math.round(lo * 1e5), y = Math.round(la * 1e5); return { id: 'c:' + y + ',' + x, art: 'c', name: 'Punkt auf der Karte', x, y } }
+function kartenpunkt(la, lo) { const x = Math.round(lo * 1e5), y = Math.round(la * 1e5); return { id: 'c:' + y + ',' + x, art: 'c', name: punktName(x, y), x, y } }
+function punktName(x, y) {
+  const da = nahe(x, y, null, 350).sort((a, b) => a.d - b.d).slice(0, 12).flatMap((q) => kanten[q.i])
+  const k = da.find((q) => q[2] === 0 && ketten[q[3]].ref), l = da.find((q) => q[2] >= 2 && lifte[q[3]].ref)
+  return k ? 'Bei Piste ' + ketten[k[3]].ref : l ? 'Bei Lift ' + lifte[l[3]].ref : 'Punkt auf der Karte'
+}
 function vonAnsicht(p) { if (!bild) return kartenpunkt(p.lat, p.lng); const { n, nd } = planNaechstes(p); return nd < 70 ? kartenpunkt(Y(n) / 1e5, X(n) / 1e5) : null }
 function punktGewaehlt(p) { const o = vonAnsicht(p); if (!o) return melde('Tippe näher an eine Piste.'); wahlEnde(); setz(feld, o); planer(true) }
 map.on('click', (e) => { if (waehle) punktGewaehlt(e.latlng); else { const o = bild && offen !== 'plan' && planNaechstes(e.latlng).o; if (o) zeigOrt(o); else if (offen === 'ort') schliess() } $('q').blur() })
@@ -1509,8 +1545,31 @@ function routenHash(id) {
 }
 function routenLink() {
   const basis = location.protocol === 'https:' && (/\.(github\.io|pages\.dev)$/.test(location.hostname) || /karte$/.test(location.pathname)) ? location.origin + location.pathname : ADRESSE
-  // Der eigene Standort wird als fester Punkt geteilt, sonst begänne die Route beim Empfänger an dessen Standort.
-  return basis + '#' + routenHash((o) => (o.art === 'me' && pos ? 'c:' + Math.round(pos.y) + ',' + Math.round(pos.x) : o.id))
+  return basis + '#' + routenHash(festeId)
+}
+// Der eigene Standort wird als fester Punkt geteilt, sonst begänne die Route beim Empfänger an dessen Standort.
+const festeId = (o) => (o.art === 'me' && pos ? 'c:' + Math.round(pos.y) + ',' + Math.round(pos.x) : o.id)
+// ---------- Gespeicherte Strecken ----------
+const strecken = () => { const l = speicher.lies('strecken', []); return Array.isArray(l) ? l : [] }
+function streckenHtml(kopf = true) {
+  const l = strecken(); if (!l.length) return ''
+  return `<div id="strecken">${kopf ? '<h3>Meine Strecken</h3>' : ''}${l.map((q, i) => `<div class="strecke"><button class="zeile" data-lade="${i}"><span class="haken">${STERN}</span><span>${esc(q.name)}<small>${esc(q.info)}</small></span></button><button class="rund" data-raus="${i}" aria-label="${esc(q.name)} löschen">✕</button></div>`).join('')}</div>`
+}
+function streckenKlick(b) {
+  const l = strecken(), i = +(b.dataset.lade ?? b.dataset.raus)
+  if (b.dataset.raus === undefined) { if (!oeffne(l[i].hash)) melde('Diese Strecke lässt sich nicht mehr öffnen.'); return }
+  if (!b.classList.contains('sicher')) { b.classList.add('sicher'); b.textContent = 'Löschen?'; return }
+  l.splice(i, 1); speicher.setz('strecken', l); const alt = $('strecken'), neu = streckenHtml(offen !== 'strecken'); if (neu) alt.outerHTML = neu; else if (offen === 'strecken') planer(); else alt.remove()
+}
+function speichern() {
+  const l = punkteListe(), mitte = plan.stopps.length ? plan.stopps : [plan.ziel], [, info] = kopfText(planRoute()), hash = routenHash(festeId).replace(/&z=.*/, '')
+  blatt('speichern', 'Strecke speichern', `<form id="sf"><input id="sn" maxlength="60" autocomplete="off" aria-label="Name der Strecke" value="${esc((l.at(-1) === l[0] ? 'Runde über ' : 'Nach ') + mitte.map(ortName).join(', ')).slice(0, 60)}"><div class="knoepfe"><button class="haupt">Speichern</button><button type="button" data-t="ab">Abbrechen</button></div></form><p>Bleibt nur in diesem Browser gespeichert. Löschst du die Browserdaten, ist die Strecke weg.</p>`)
+  $('inhalt').onclick = (e) => { if (e.target.dataset.t === 'ab') planer() }
+  $('sn').select()
+  $('sf').onsubmit = (e) => {
+    e.preventDefault(); const name = $('sn').value.trim() || 'Meine Strecke', neu = [{ name, info, hash }, ...strecken().filter((q) => q.hash !== hash)]
+    speicher.setz('strecken', neu); const da = strecken()[0]?.hash === hash; planer(); melde(da ? 'Strecke gespeichert.' : 'Speichern geht hier nicht, vermutlich ist der private Modus an.')
+  }
 }
 async function teile() {
   const url = routenLink()
@@ -1639,14 +1698,20 @@ async function zeigBilder() {
   }
 }
 function ausLink() {
-  const h = new URLSearchParams(location.hash.slice(1).replace(/;/g, '%3B')); if (!h.get('r')) return
-  const l = h.get('r').split(';').map((s) => { if (s === 'me') return ICH; const c = /^c:(\d{7}),(\d{6,7})$/.exec(s); return c ? kartenpunkt(c[1] / 1e5, c[2] / 1e5) : orte.get(s) })
-  if (l.length < 2 || l.length > 10 || l.includes(undefined)) return melde('Diese geteilte Route lässt sich nicht öffnen.', 6000)
-  plan.start = l[0]; plan.ziel = l.at(-1); plan.stopps = l.slice(1, -1)
+  if (!new URLSearchParams(location.hash.slice(1)).get('r')) return
+  if (!oeffne(location.hash.slice(1))) melde('Diese geteilte Route lässt sich nicht öffnen.', 6000)
+}
+function oeffne(hash) {
+  const h = new URLSearchParams(hash.replace(/;/g, '%3B'))
+  const l = (h.get('r') || '').split(';').map((s) => { if (s === 'me') return ICH; const c = /^c:(\d{7}),(\d{6,7})$/.exec(s); return c ? kartenpunkt(c[1] / 1e5, c[2] / 1e5) : orte.get(s) })
+  if (l.length < 2 || l.length > 10 || l.includes(undefined)) return false
+  // Gleicher Punkt am Anfang und Ende: dasselbe Objekt, damit die Runde als Runde erkannt wird
+  if (l[0].id === l.at(-1).id) l[l.length - 1] = l[0]
+  setzListe(l)
   if (/^[012]$/.test(h.get('a'))) andrang = +h.get('a')
   for (const id of (h.get('z') || '').split(';')) if (orte.has(id)) gesperrt.add(id)
   for (const k in plan.meide) plan.meide[k] = (h.get('m') || '').includes(k) ? 1 : 0
-  planer(true)
+  planer(true); return true
 }
 addEventListener('hashchange', ausLink)
 
