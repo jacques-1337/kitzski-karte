@@ -743,6 +743,7 @@ input::-webkit-search-cancel-button{display:none}
 .punkt label{width:46px;flex:none;color:var(--muted);font-size:.9rem}
 .punkt>button.feld{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;background:var(--bg);border-radius:10px;text-align:left;overflow-wrap:anywhere}
 .punkt>button.feld.leer{color:var(--muted)}
+.dazu{display:block;min-height:44px;margin:-4px 0 4px 54px;padding:0 12px;color:var(--a);font-weight:580;font-size:.94rem}
 .punkt .rund{color:var(--muted)}
 .schalter{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 #blatt.halb{max-height:50vh}#blatt.klein{max-height:calc(66px + env(safe-area-inset-bottom));overflow:hidden}#blatt.klein #inhalt{visibility:hidden}#blatt.klein #klein svg{transform:rotate(180deg)}
@@ -1400,8 +1401,8 @@ ${sicht.length ? '' : '<p>Du bist schon da.</p>'}<p id="hier"></p><ol id="schrit
     } catch (e) { if (!(e instanceof Fehler)) throw e; aus = `<p class="hinweis">${esc(e.message)}</p>` }
   }
   const sp = [...gesperrt].map((i) => orte.get(i))
-  blatt('plan', 'Route planen', feldHtml('start', 'Start', plan.start) + plan.stopps.map((o, i) => feldHtml(i, 'Über', o)).join('') + feldHtml('ziel', 'Ziel', plan.ziel) +
-    `<div class="schalter">${plan.ziel && plan.stopps.length < 8 ? '<button data-t="mehr">+ Zwischenstopp</button>' : ''}${plan.ziel && plan.ziel !== BASIS && plan.stopps.length < 8 ? '<button data-t="zurueck">+ Zurück zur Talstation</button>' : ''}${[['s', 'Ohne schwarze'], ['r', 'Ohne rote'], ['x', 'Ohne Skirouten'], ['t', 'Ohne Schlepplifte']].map(([k, t]) => `<button data-m="${k}" aria-pressed="${!!plan.meide[k]}">${t}</button>`).join('')}</div>` +
+  blatt('plan', 'Route planen', feldHtml('start', 'Start', plan.start) + plan.stopps.map((o, i) => feldHtml(i, 'Über', o)).join('') + (plan.stopps.length < 8 ? '<button class="dazu" data-t="mehr">+ Zwischenstopp</button>' : '') + feldHtml('ziel', 'Ziel', plan.ziel) +
+    `<div class="schalter">${(plan.ziel ? plan.ziel !== BASIS : plan.stopps.length) && plan.stopps.length < 8 ? '<button data-t="zurueck">+ Zurück zur Talstation</button>' : ''}${[['s', 'Ohne schwarze'], ['r', 'Ohne rote'], ['x', 'Ohne Skirouten'], ['t', 'Ohne Schlepplifte']].map(([k, t]) => `<button data-m="${k}" aria-pressed="${!!plan.meide[k]}">${t}</button>`).join('')}</div>` +
     `<div class="andrang" role="group" aria-label="Andrang an den Liften">${ANDRANG.map((t, i) => `<button data-a="${i}" aria-pressed="${andrang === i}">${t}</button>`).join('')}</div>` +
     (sp.length ? `<p>Als gesperrt gemerkt (antippen zum Aufheben)</p><div class="schalter">${sp.map((o) => `<button data-sperr="${esc(o.id)}">${esc(titel(o))} ✕</button>`).join('')}</div>` : '') + aus)
   if (grenzen) $('blatt').classList.add('halb'); else $('blatt').classList.remove('halb')
@@ -1419,7 +1420,7 @@ function planKlick(e) {
   if (d.a) { andrang = +d.a; speicher.setz('andrang', andrang); return planer(true) }
   if (d.sperr) { sperre(d.sperr); return planer(true) }
   if (d.s !== undefined) return passe(L.latLngBounds(planer.sicht[+d.s].pts))
-  if (d.t === 'zurueck') { plan.stopps.push(plan.ziel); plan.ziel = BASIS; return planer(true) }
+  if (d.t === 'zurueck') { if (plan.ziel) plan.stopps.push(plan.ziel); plan.ziel = BASIS; return planer(true) }
   if (d.t === 'mehr') return auswahl(plan.stopps.length)
   if (d.t === 'neu') { plan.start = standardStart(); plan.ziel = null; plan.stopps = []; planDeckung(1); history.replaceState(null, '', location.pathname + location.search); return planer() }
   if (d.t === 'teilen') teile()
